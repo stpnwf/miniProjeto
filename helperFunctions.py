@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 # === Definição de funções ===
 # ============================
 
-def inspetor(df):
+def inspector(df):
     """
     Exibe informações básicas do DataFrame.
     """
@@ -76,4 +76,34 @@ def dataCleaner(df):
         print(f"{key}: {entry}")
 
     return df, report
+
+def colCreator(df):
+    """
+    Cria colunas calculadas e derivadas a partir do dataset limpo.
+    """
+
+    # Nova Coluna receita
+    #df["receita_total"] = df["quantity"] * df["unit_price"]
+    # Já existe no df. Caso não seria feito assim ^^
+
+    # Novas colunas de data
+    df["mes"] = df["order_date"].dt.month
+    df["mes_nome"] = df["order_date"].dt.strftime("%B")
+    df["trimestre"] = df["order_date"].dt.quarter.apply(lambda q: f"Q{q}")
+    df["ano"] = df["order_date"].dt.year
+
+    # Nova coluna de classificação
+    cond = [
+        df["revenue"] < 230, # Q1
+        (df["revenue"] >= 230) & (df["revenue"] < 880),
+        df["revenue"] >= 880 # Q3
+    ]
+
+    label = ["Baixo Valor", "Médio Valor", "Alto Valor"]
+    df["faixa_receita_item"] = np.select(cond, label, default="Não Classificado")
     
+    # Print de info
+    print("\n---=== COLUNAS DERIVADAS CRIADAS ===---")
+    print(df[["revenue", "mes", "mes_nome", "trimestre", "ano", "faixa_receita_item"]].head())
+
+    return df
