@@ -2,6 +2,9 @@
 
 import pandas as pd
 import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
 import random
 from datetime import datetime, timedelta
 
@@ -108,7 +111,7 @@ def colCreator(df):
 
     return df
 
-def metrics(df):
+def calcMetrics(df):
     """
     Calcula e retorna métricas agregadas do dataset.
     """
@@ -143,7 +146,7 @@ def metrics(df):
         print(f"\n---=== {name.upper().replace('_', ' ')} ===---")
         print(table.to_string(index=False))
     
-    #return metrics (faz dar print 2x no .ipynb)
+    return metrics
 
 def segmentation(df):
     """
@@ -197,3 +200,106 @@ def stats(df):
     # Operação vetorizada: identificar vendas acima da média sem loop
     aboveAVG = revenue[revenue > mean]
     print(f"\nVendas acima da média: {len(aboveAVG)} de {len(revenue)}")
+
+def visuals(df, metrics, output_dir="outputs/imgs"):
+    """
+    Gera e exporta visualizações dos dados de vendas.
+    """
+
+    # Cria pasta de saída se não existir
+    os.makedirs(output_dir, exist_ok=True)
+
+    # Configurações visuais globais
+    sns.set_theme(style="whitegrid", palette="muted")
+    plt.rcParams["figure.figsize"] = (12, 6)
+    plt.rcParams["axes.titlesize"] = 14
+    plt.rcParams["axes.labelsize"] = 12
+
+  
+    # Gráfico 1: Receita por mês
+    fig, ax = plt.subplots()
+
+    byMonth = metrics["por_mes"]
+
+    ax.plot(
+        byMonth["mes"],
+        byMonth["total"],
+        marker="o",
+        linewidth=2,
+        color="#2196F3"
+    )
+
+    ax.fill_between(
+        byMonth["mes"],
+        byMonth["total"],
+        alpha=0.15,
+        color="#2196F3"
+    )
+
+    ax.set_title("Receita Total por Mês (23-24)")
+    ax.set_xlabel("Mês")
+    ax.set_ylabel("Receita Total ($)")
+    ax.set_xticks(range(1, 13))
+    ax.set_xticklabels(
+        ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],
+        rotation=45
+    )
+
+    plt.tight_layout()
+
+    path = os.path.join(output_dir, "vendas_por_mes.png")
+    plt.savefig(path, dpi=150)
+    plt.close()
+    print(f"Gráfico exportado: {path}")
+
+    # Gráfico 2: Top 5 produtos
+    fig, ax = plt.subplots()
+
+    top = metrics["top_produtos"]
+
+    sns.barplot(
+        data=top,
+        y="product_name",
+        x="revenue",
+        ax=ax,
+        palette="Blues_d"
+    )
+
+    ax.set_title("Top 5 Produtos por Receita Total")
+    ax.set_xlabel("Receita Total ($)")
+    ax.set_ylabel("Produto")
+
+    for container in ax.containers:
+        ax.bar_label(container, fmt="$ %.0f", padding=5)
+
+    plt.tight_layout()
+
+    path = os.path.join(output_dir, "top_produtos.png")
+    plt.savefig(path, dpi=150)
+    plt.close()
+    print(f"Gráfico exportado: {path}")
+
+    # Gráfico 3: Boxplot por região
+    fig, ax = plt.subplots()
+
+    sns.boxplot(
+        data=df,
+        x="region",
+        y="revenue",
+        ax=ax,
+        palette="Set2"
+    )
+
+    ax.set_title("Distribuição de Receita por Transação - Por Região")
+    ax.set_xlabel("Região")
+    ax.set_ylabel("Receita por Venda ($)")
+    plt.xticks(rotation=30)
+
+    plt.tight_layout()
+
+    path = os.path.join(output_dir, "distribuicao_regioes.png")
+    plt.savefig(path, dpi=150)
+    plt.close()
+    print(f"Gráfico exportado: {path}")
+
+    print("\n---=== VISUALIZAÇÕES GERADAS COM SUCESSO ===---")
