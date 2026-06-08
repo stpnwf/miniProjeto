@@ -143,4 +143,19 @@ def metrics(df):
         print(f"\n---=== {name.upper().replace('_', ' ')} ===---")
         print(table.to_string(index=False))
     
-    #return metrics
+    #return metrics (faz dar print 2x no .ipynb)
+
+def segmentation(df):
+    """
+    Segmenta clientes pelo total gasto usando groupby e lambda.
+    """
+    customers = df.groupby("customer_name")["revenue"].sum().reset_index()
+    customers.columns = ["customers", "revenue"]
+    # Classificação usando função lambda com condicionais
+    clientes["segmento"] = clientes["revenue"].apply(lambda spenditure: "Ouro" if spenditure > 7000 else ("Prata" if gasto >= 3500 else "Bronze"))
+    clientes = clientes.sort_values("revenue", ascending=False)
+    print("\n---=== SEGMENTAÇÃO DE CLIENTES ===---")
+    print(clientes.head(10).to_string(index=False))
+    print(f"\nDistribuição de segmentos:\n{clientes['segmento'].value_counts()}")
+    
+    return clientes
