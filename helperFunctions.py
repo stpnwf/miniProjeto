@@ -48,7 +48,7 @@ def dataCleaner(df):
     report["Datas_nulas"] = nullDates
     report["Preços_nulos"] = nullPrices
     
-    df = df.dropna(subset=["order_date", "unit_price"]) # só precisa checar unit_price, já q o null acontece sem nas 3 colunas unit_price, revenue e profit sempre
+    df = df.dropna(subset=["order_date", "unit_price"]) # só precisa checar order_date e unit_price, já q o null acontece sempre nas 3 colunas unit_price, revenue e profit sempre
     sizeFinal = len(df)
     
     # Deletar espaços extras
@@ -76,3 +76,4 @@ def dataCleaner(df):
         print(f"{key}: {entry}")
 
     return df, report
+    
