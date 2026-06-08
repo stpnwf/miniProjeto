@@ -37,6 +37,7 @@ def colCleaner(df):
     return df
 
 
+
 def dataCleaner(df):
     """
     Limpa e trata o DataFrame.
@@ -80,6 +81,7 @@ def dataCleaner(df):
 
     return df, report
 
+
 def colCreator(df):
     """
     Cria colunas calculadas e derivadas a partir do dataset limpo.
@@ -89,11 +91,8 @@ def colCreator(df):
     #df["receita_total"] = df["quantity"] * df["unit_price"]
     # Já existe no df. Caso não seria feito assim ^^
 
-    # Novas colunas de data
-    df["mes"] = df["order_date"].dt.month
-    df["mes_nome"] = df["order_date"].dt.strftime("%B")
-    df["trimestre"] = df["order_date"].dt.quarter.apply(lambda q: f"Q{q}")
-    df["ano"] = df["order_date"].dt.year
+    # Nova coluna de data
+    df["ano_mes"] = df["order_date"].dt.to_period("M").astype(str) # Dataset que usei tem 24 meses
 
     # Nova coluna de classificação
     cond = [
@@ -107,9 +106,10 @@ def colCreator(df):
     
     # Print de info
     print("\n---=== COLUNAS DERIVADAS CRIADAS ===---")
-    print(df[["revenue", "mes", "mes_nome", "trimestre", "ano", "faixa_receita_item"]].head())
+    print(df[["revenue", "ano_mes", "faixa_receita_item"]].head())
 
     return df
+
 
 def calcMetrics(df):
     """
@@ -118,8 +118,8 @@ def calcMetrics(df):
     metrics = {}
 
     # Receita por mês
-    byMonth = df.groupby("mes").agg(total=("revenue", "sum"), quantity=("quantity", "sum"),numSales = ("order_id", "count")).reset_index().sort_values("mes")
-    metrics["por_mes"] = byMonth
+    byYearMonth = df.groupby("ano_mes").agg(total=("revenue", "sum"), quantity=("quantity", "sum"),numSales = ("order_id", "count")).reset_index().sort_values("ano_mes")
+    metrics["por_mes"] = byYearMonth
         
     # Top 5 produtos por receita
     top5 = df.groupby("product_name")["revenue"].sum().sort_values(ascending=False).head(5).reset_index()
@@ -148,6 +148,7 @@ def calcMetrics(df):
     
     return metrics
 
+
 def segmentation(df):
     """
     Segmenta clientes pelo total gasto usando groupby e lambda.
@@ -156,15 +157,16 @@ def segmentation(df):
     customers.columns = ["customers", "revenue"]
    
     # Classificação usando função lambda com condicionais
-    clientes["segmento"] = clientes["revenue"].apply(lambda spenditure: "Ouro" if spenditure > 7000 else ("Prata" if gasto >= 3500 else "Bronze"))
-    clientes = clientes.sort_values("revenue", ascending=False)
+    customers["segmento"] = customers["revenue"].apply(lambda spenditure: "Ouro" if spenditure > 7000 else ("Prata" if spenditure >= 3500 else "Bronze"))
+    customers = customers.sort_values("revenue", ascending=False)
 
     # Print de info
     print("\n---=== SEGMENTAÇÃO DE CLIENTES ===---")
-    print(clientes.head(10).to_string(index=False))
-    print(f"\nDistribuição de segmentos:\n{clientes['segmento'].value_counts()}")
+    print(customers.head(10).to_string(index=False))
+    print(f"\nDistribuição de segmentos:\n{customers['segmento'].value_counts()}")
     
-    return clientes
+    return customers
+
 
 def stats(df):
     """
@@ -201,6 +203,7 @@ def stats(df):
     aboveAVG = revenue[revenue > mean]
     print(f"\nVendas acima da média: {len(aboveAVG)} de {len(revenue)}")
 
+
 def visuals(df, metrics, output_dir="outputs/imgs"):
     """
     Gera e exporta visualizações dos dados de vendas.
@@ -219,31 +222,27 @@ def visuals(df, metrics, output_dir="outputs/imgs"):
     # Gráfico 1: Receita por mês
     fig, ax = plt.subplots()
 
-    byMonth = metrics["por_mes"]
+    byYearMonth = metrics["por_mes"]
 
     ax.plot(
-        byMonth["mes"],
-        byMonth["total"],
+        byYearMonth["ano_mes"],
+        byYearMonth["total"],
         marker="o",
         linewidth=2,
         color="#2196F3"
     )
 
     ax.fill_between(
-        byMonth["mes"],
-        byMonth["total"],
+        byYearMonth["ano_mes"],
+        byYearMonth["total"],
         alpha=0.15,
         color="#2196F3"
     )
 
-    ax.set_title("Receita Total por Mês (23-24)")
-    ax.set_xlabel("Mês")
-    ax.set_ylabel("Receita Total ($)")
-    ax.set_xticks(range(1, 13))
-    ax.set_xticklabels(
-        ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],
-        rotation=45
-    )
+    ax.set_title("Receita Total por Mês (2023-24)")
+    ax.set_xlabel("Ano-Mês")
+    ax.set_ylabel("Receita Total Milhão ($)")
+    plt.xticks(rotation=45)
 
     plt.tight_layout()
 
