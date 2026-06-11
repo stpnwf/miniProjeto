@@ -18,8 +18,12 @@ class AnalisadorDeVendas:
     # ETAPA 1 - LIMPEZA
     # =================
     def limpar(self):
-        df = colCleaner(self.df_raw.copy())  # 1. fix column names first
-        self.df_clean, self.cleaning_report = dataCleaner(df)  # 2. clean rows/types
+        df = colCleaner(self.df_raw.copy())       # normalizar nome das colunas
+        df = dirtyDF(df, colCleaner)              # sujar os dados
+        
+        self.df_clean, self.cleaning_report = dataCleaner(df)   # limpeza
+        self.df_clean = regexClean(self.df_clean)
+        
         return self
 
     # =======================
@@ -43,13 +47,13 @@ class AnalisadorDeVendas:
         visuals(self.df_clean, self.metrics)
         return self
 
-    # ==================
-    # ETAPA 5 - CLIENTES
-    # ==================
+    # =====================
+    # ETAPA 5 - SEGMENTAÇÃO
+    # =====================
     def segmentar(self):
         self.customers = segmentation(self.df_clean)
         return self
-
+    
     # ============
     # RESUMO FINAL
     # ============
@@ -83,6 +87,10 @@ class AnalisadorComProjecao(AnalisadorDeVendas):
         self.meses_projecao = meses_projecao
         self.projecoes = []
 
+    def exportar(self, output_dir="outputs/reports"):
+        export2JSON(self.metrics, self.customers, self.df_clean, output_dir)
+        return self
+    
     def projetar_tendencia(self):
         """
         Projeta receita futura usando média móvel simples.
