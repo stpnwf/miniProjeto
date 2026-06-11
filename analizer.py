@@ -1,6 +1,16 @@
 import numpy as np
-from helperFunctions import *
 
+from helperFunctions.calcMetrics import *
+from helperFunctions.colCleaner import *
+from helperFunctions.colCreator import *
+from helperFunctions.dataCleaner import *
+from helperFunctions.dirtyDF import *
+from helperFunctions.export2JSON import *
+from helperFunctions.inspector import *
+from helperFunctions.regexClean import *
+from helperFunctions.segmentation import *
+from helperFunctions.stats import *
+from helperFunctions.visuals import *
 
 class AnalisadorDeVendas:
     """
@@ -34,7 +44,7 @@ class AnalisadorDeVendas:
         return self
 
     # ======================
-    # ETAPA 3 - ESTATÍSTICAS
+    # ETAPA 3 - ESTATSTICAS
     # ======================
 
     def estatisticas(self):
