@@ -38,9 +38,9 @@ def colCleaner(df):
 
 def dirtyDF(df, func):
     """
-    Aplica uma função de normalização aos nomes de coluna do DataFrame.
-    Demonstra o uso de funções como argumentos (higher-order function /
-    callback).
+    Aplica uma função de normalização aos nomes de coluna do DataFrame, 
+    suja o dataframe e demonstra o uso de funções como argumentos 
+    (higher-order function / callback).
     """
 
     df = func(df)
