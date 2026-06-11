@@ -33,8 +33,16 @@ class AnalisadorDeVendas:
         self.df_clean = colCreator(self.df_clean)
         return self
 
+    # ======================
+    # ETAPA 3 - ESTATÍSTICAS
+    # ======================
+
+    def estatisticas(self):
+        stats(self.df_clean)
+        return self
+
     # ==================
-    # ETAPA 3 - MÉTRICAS
+    # ETAPA 4 - MÉTRICAS
     # ==================
     def analisar(self):
         self.metrics = calcMetrics(self.df_clean)
@@ -48,7 +56,7 @@ class AnalisadorDeVendas:
         return self
 
     # =====================
-    # ETAPA 5 - SEGMENTAÇÃO
+    # ETAPA 6 - SEGMENTAÇÃO
     # =====================
     def segmentar(self):
         self.customers = segmentation(self.df_clean)

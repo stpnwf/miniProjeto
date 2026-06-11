@@ -32,6 +32,7 @@ def main():
         AnalisadorComProjecao(df, meses_projecao=3)
         .limpar()
         .transformar()
+        .estatisticas()
         .analisar()
         .visualizar()
         .segmentar()
