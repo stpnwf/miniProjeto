@@ -142,7 +142,10 @@ def colCreator(df):
     #df["receita_total"] = df["quantity"] * df["unit_price"]
     # Já existe no df. Caso não seria feito assim ^^
 
-    # Nova coluna de data
+    # Novas colunas de data
+    df["ano"] = df["order_date"].dt.year    # requerimento do projeto
+    df["mes"] = df["order_date"].dt.month   # requerimento do projeto
+    df["trimestre"] = "Q" + df["order_date"].dt.quarter.astype(str)
     df["ano_mes"] = df["order_date"].dt.to_period("M").astype(str) # Dataset que usei tem 24 meses
 
     # Nova coluna de classificação
@@ -157,7 +160,7 @@ def colCreator(df):
     
     # Print de info
     print("\n---=== COLUNAS DERIVADAS CRIADAS ===---")
-    print(df[["revenue", "ano_mes", "faixa_receita_item"]].head())
+    print(df[["revenue", "ano", "mes", "trimestre", "ano_mes", "faixa_receita_item"]].head())
 
     return df
 
@@ -171,7 +174,11 @@ def calcMetrics(df):
     # Receita por mês
     byYearMonth = df.groupby("ano_mes").agg(total=("revenue", "sum"), quantity=("quantity", "sum"),numSales = ("order_id", "count")).reset_index().sort_values("ano_mes")
     metrics["por_mes"] = byYearMonth
-        
+
+    # Receita por trimestre
+    byQuarter = df.groupby(["ano", "trimestre"]).agg(total=("revenue", "sum"), quantity=("quantity", "sum"),numSales = ("order_id", "count")).reset_index()
+    metrics["por_trimestre"] = byQuarter
+    
     # Top 5 produtos por receita
     top5 = df.groupby("product_name")["revenue"].sum().sort_values(ascending=False).head(5).reset_index()
     metrics["top_produtos"] = top5
