@@ -493,7 +493,7 @@ O desenvolvimento foi organizado utilizando:
 Link:
 
 ```text
-[INSERIR LINK DO VÍDEO!!!!]
+https://drive.google.com/file/d/17epuX5gxcsKmyg3PjuYy-NgVwDo5ZUBt/view?usp=sharing
 ```
 
 ---
