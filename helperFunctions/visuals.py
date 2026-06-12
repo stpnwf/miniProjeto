@@ -49,7 +49,7 @@ def visuals(df, metrics, output_dir="outputs/imgs"):
     path = os.path.join(output_dir, "vendas_por_mes.png")
     plt.savefig(path, dpi=150)
     plt.close()
-    print(f"Gráfico exportado: {path}")
+    print(f"\nGráfico exportado: {path}")
 
     # Gráfico 2: Top 5 produtos
     fig, ax = plt.subplots()
@@ -76,7 +76,7 @@ def visuals(df, metrics, output_dir="outputs/imgs"):
     path = os.path.join(output_dir, "top_produtos.png")
     plt.savefig(path, dpi=150)
     plt.close()
-    print(f"Gráfico exportado: {path}")
+    print(f"\nGráfico exportado: {path}")
 
     # Gráfico 3: Boxplot por região
     fig, ax = plt.subplots()
@@ -99,6 +99,6 @@ def visuals(df, metrics, output_dir="outputs/imgs"):
     path = os.path.join(output_dir, "distribuicao_regioes.png")
     plt.savefig(path, dpi=150)
     plt.close()
-    print(f"Gráfico exportado: {path}")
+    print(f"\nGráfico exportado: {path}")
 
-    print("\n---=== VISUALIZAÇÕES GERADAS COM SUCESSO ===---")
+    print("\n---=== VISUALIZAÇÕES GERADAS COM SUCESSO ===---\n")

@@ -19,6 +19,9 @@ Durante a execução, o sistema:
 - Exporta relatórios em CSV e JSON;
 - Realiza projeções simples de tendência utilizando herança entre classes.
 
+
+> ⚠️ A função `inspector(df)` foi movida para o notebook (`miniProjeto.ipynb`) por motivos didáticos, sendo utilizada apenas para exploração inicial dos dados fora do pipeline principal.
+
 ---
 
 ## Dataset Utilizado
@@ -125,6 +128,9 @@ colCreator()
 
 Colunas criadas:
 
+- `ano`
+- `mes`
+- `trimestre`
 - `ano_mes`
 - `faixa_receita_item`
 
@@ -367,25 +373,32 @@ salesinsight-py/
 │
 ├── salesinsight.py
 ├── analizer.py
-├── helperFunctions.py
 ├── miniProjeto.ipynb
 ├── product_sales_dataset_final.csv
 ├── requirements.txt
 ├── README.md
 │
+├── helperFunctions/
+│   ├── calcMetrics.py
+│   ├── colCleaner.py
+│   ├── colCreator.py
+│   ├── dataCleaner.py
+│   ├── dirtyDF.py
+│   ├── export2JSON.py
+│   ├── inspector.py
+│   ├── regexClean.py
+│   ├── segmentation.py
+│   ├── stats.py
+│   ├── visuals.py
+│   └── __init__.py
+│
 ├── kanban/
-│   └── kanban*.jpg
-|
+│   ├── kanban1.png
+│   └── kanban2.png
+│
 ├── outputs/
 │   ├── imgs/
-│   │   ├── vendas_por_mes.png
-│   │   ├── top_produtos.png
-│   │   └── distribuicao_regioes.png
-│   │
 │   └── reports/
-│       ├── relatorio_por_mes.csv
-│       ├── segmentacao_clientes.csv
-│       └── estatisticas_gerais.json
 │
 └── __pycache__/
 ```
@@ -414,7 +427,15 @@ Ou:
 python salesinsight.py
 ```
 
+Caso não possua, execute o abaixo primeiro:
+
+```bash
+chmod +x salesinsight.py
+```
 ---
+
+Já para inspecionar o dataset, abra o arquivo `miniProjeto.ipynb`.
+
 
 ## Exemplo de Pipeline
 
